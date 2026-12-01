@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.6
+
+- Card library update (workspace cards, no runtime change): three new DSH plugin traps — plugin reload does not invalidate the ESM module cache (restart DSH), tool output with undeclared fields is rejected as invalid output, and a missing `agents` inject leaves `ctx.agents` undefined (actor resolves to unknown).
+
 ## 1.6.5
 
 - Panel: the community ticker no longer appends the card date after the title.
