@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.9
+
+- Ships two skills inside the package and registers them at runtime: write-procedure-card and erify-dsh-procedures. Package runtime registrations take precedence over same-named skills in ~/.dsh/skills (runtime rank 250 vs user rank 400); missing skills service only warns.
+
 ## 1.6.6
 
 - Card library update (workspace cards, no runtime change): three new DSH plugin traps — plugin reload does not invalidate the ESM module cache (restart DSH), tool output with undeclared fields is rejected as invalid output, and a missing `agents` inject leaves `ctx.agents` undefined (actor resolves to unknown).
