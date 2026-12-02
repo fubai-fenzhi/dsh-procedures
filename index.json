@@ -244,7 +244,7 @@
       },
       "description": {
         "en": "Read, search, file, mark read, deduplicate, and send a QQ mailbox over IMAP/SMTP. Rule-based archiving previews every move first, and the send tool previews the rendered mail before it transmits.",
-        "zh": "给常用 QQ 邮箱的人：在 DSH 里收发邮件、收拾收件箱，不必切到网页版。"
+        "zh": "把多个邮箱（QQ / 139 等）合到一个入口：知道哪箱来了什么、是广告还是真信，每天给一条摘要。"
       },
       "author": "fubai-fenzhi",
       "homepage": "https://github.com/fubai-fenzhi/dsh-qqmail#readme",
@@ -268,8 +268,8 @@
       },
       "versions": [
         {
-          "version": "0.1.4",
-          "publishTimestamp": 1796123263,
+          "version": "0.2.0",
+          "publishTimestamp": 1796186348,
           "source": {
             "type": "npm"
           }
