@@ -37,7 +37,7 @@ const USAGE = `procedures — file-based experience cards
 
 Usage:
   procedures search "<task words or error text>" [--dir procedures] [--global-dir DIR] [--global-penalty 1] [--max 3] [--include-expired] [--json]
-  procedures audit [--dir procedures] [--global-dir DIR] [--global-stats FILE] [--stale-days 90] [--json]
+  procedures audit [--dir procedures] [--global-dir DIR] [--global-stats FILE] [--stale-days 90] [--days N] [--json]
   procedures list [--dir procedures] [--json]
   procedures inbox add "<one line>" [--tool pwsh] [--dir procedures] [--json]
   procedures synthesize [--dir procedures] [--out procedures/_drafts] [--max 20] [--json]
@@ -178,7 +178,8 @@ function commandAudit(flags) {
         : join(homedir(), '.dsh', 'procedures', 'global-stats.json'))
     : undefined;
   const staleDays = Number.parseInt(String(flags['stale-days'] ?? '90'), 10) || 90;
-  const result = auditCards(dataDir(flags), { globalDir, globalStatsFile, staleDays });
+  const hitDays = Number.parseInt(String(flags.days ?? '0'), 10) || 0;
+  const result = auditCards(dataDir(flags), { globalDir, globalStatsFile, staleDays, hitDays });
   if (flags.json) {
     printJson(result);
   } else {
@@ -191,6 +192,15 @@ function commandAudit(flags) {
       process.stdout.write(
         `${issue.severity.toUpperCase()}\t[${issue.scope ?? 'workspace'}]\t${issue.file}\t${issue.code}\t${issue.message}\n`,
       );
+    }
+    if (result.hitRate) {
+      process.stdout.write(
+        `hits(${result.hitRate.days}d): ${result.hitRate.cardsWithHits}/${result.hitRate.cards} cards (${result.hitRate.percent}%)\n`,
+      );
+      for (const row of result.hitRows) {
+        if (!row.within) continue;
+        process.stdout.write(`HIT\t[${row.scope}]\t${row.file}\thits=${row.hits}\tlast_hit=${row.lastHit}\n`);
+      }
     }
   }
   if (!result.ok) process.exitCode = 1;
