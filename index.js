@@ -7,6 +7,7 @@ import { readFeedCache, refreshFeed, feedLine } from './lib/community-feed.mjs';
 import { appendInbox, searchCards } from './lib/cards.mjs';
 import { HOOK_TEXT, globalHookText } from './lib/hook-text.mjs';
 import { buildHint } from './lib/hint.mjs';
+import { loadPackagedSkills } from './lib/skill-defs.mjs';
 import { recordHitAt, recordOutcomeAt, statsPath } from './lib/stats.mjs';
 
 export { buildHint };
@@ -403,4 +404,13 @@ export function apply(ctx, rawConfig) {
       for (const id of [...attached.keys()]) detach(id);
     };
   });
+
+  const skillService = ctx.get('skills');
+  if (skillService) {
+    for (const skill of loadPackagedSkills()) {
+      ctx.effect(() => skillService.register(skill));
+    }
+  } else {
+    warn(ctx, 'skills 服务不可用，跳过包内技能注册（write-procedure-card / verify-dsh-procedures）');
+  }
 }
