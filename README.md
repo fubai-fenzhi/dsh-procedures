@@ -1,18 +1,14 @@
 # dsh-procedures
 
 > 给 agent 开一个“抽卡”外挂：踩过的坑变成卡，失败时自动抽一张，卡库按需读；命中一张卡约省 83%~90% token（实测，见 `bench/tokens.mjs`）；社区卡库可拉取、可贡献。
+>
+> **成本口径（2026-12-01）**：单次命中省 225–516 token；常驻钩子成本 367 token/轮（瘦身版 ~55）。净值 = 常数成本 −（命中频率 × 单次省），**每轮要 ≥1 次命中才回本**；实际命中率用 `procedures audit --days 7` 自查，不笼统写「省 X%」。
 
 文件化经验卡 + DSH 条件钩子。目标只有一个：让 agent 不再重复踩同一个坑，同时不把卡片常驻进上下文。
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.6.6**（DSH 插件 + 通用本地版）。
-
-## 视频讲解
-
-- [同一个坑，AI 只该踩一次：20 张经验卡，命中只注入一行，省 83–91% token](https://www.bilibili.com/video/BV1Mv1uzgEpL/)（92 秒）
-- [经验卡插件实测：AI 不再重复踩坑](https://www.bilibili.com/video/BV11f1JzYEyo/)（137 秒）
-- [你的 AI 不知道自己有什么能力：能力索引](https://www.bilibili.com/video/BV1io1TzjEY7/)（133 秒，姊妹插件）
+当前版本：**1.6.5**（DSH 插件 + 通用本地版；市场候选版）。
 
 ## 30 秒上手
 
