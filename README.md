@@ -1,12 +1,18 @@
 # dsh-procedures
 
+## 最近更新
+
+- **1.7.0** · 2026-12-04 · 社区卡落地写 `pulledFrom` / `pulledAt`；`audit` 对 `verifiedAt` 超 `expiresAfter`（默认 90d）报「待复核」警告
+- **1.6.9** · 2026-12-03 · 随包两个技能（write-procedure-card / verify-dsh-procedures）运行时注册
+- **1.6.8** · 2026-12-02 · staged 发布说明与卡片审计增强（历史）
+
 > 给 agent 开一个“抽卡”外挂：踩过的坑变成卡，失败时自动抽一张，卡库按需读；命中一张卡约省 83%~90% token（实测，见 `bench/tokens.mjs`）；社区卡库可拉取、可贡献。
 
 文件化经验卡 + DSH 条件钩子。目标只有一个：让 agent 不再重复踩同一个坑，同时不把卡片常驻进上下文。
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.6.8**（DSH 插件 + 通用本地版；市场候选版）。
+当前版本：**1.7.0**（DSH 插件 + 通用本地版；市场候选版）。
 
 ## 随包技能（1.6.9+）
 
