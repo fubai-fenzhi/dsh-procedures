@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Community pull now stamps provenance into every pulled card's frontmatter: `pulledFrom` (repo@branch/cards/name) and `pulledAt` (YYYY-MM-DD), so shared cards can be judged against the version/environment they were written for.
+- `audit` adds a warning-level `needs-review`: when `verifiedAt` is older than `expiresAfter` (default `90d`; supports d/w/m/y), the card is flagged for review — never fails, never deletes the card.
+- Card parser exposes `verifiedAt` / `expiresAfter` / `pulledFrom` / `pulledAt`.
+
 ## 1.6.9
 
 - Ships two skills inside the package and registers them at runtime: write-procedure-card and erify-dsh-procedures. Package runtime registrations take precedence over same-named skills in ~/.dsh/skills (runtime rank 250 vs user rank 400); missing skills service only warns.
