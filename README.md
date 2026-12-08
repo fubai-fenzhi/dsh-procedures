@@ -2,7 +2,8 @@
 
 ## 最近更新
 
-- **1.7.1** · 2026-12-09 · README「下载/市场」段补虾评 Skill 市场链接（纯文档）；`npm test` 改为逐个跑测试文件（DSH 沙箱下 `node --test` 会因 spawn 受限失败）
+- **1.7.2** · 2026-12-09 · 重发 1.7.1 内容：1.7.1 的 npm 元数据已上但 registry tarball 持续 404，granular token 无 unpublish 权限，改用 1.7.2（1.7.1 请勿安装）
+- **1.7.1** · 2026-12-09 · README「下载/市场」段补虾评 Skill 市场链接（纯文档）；`npm test` 改为逐个跑测试文件（DSH 沙箱下 `node --test` 会因 spawn 受限失败）（**tarball 404，作废**）
 - **1.7.0** · 2026-12-04 · 社区卡落地写 `pulledFrom` / `pulledAt`；`audit` 对 `verifiedAt` 超 `expiresAfter`（默认 90d）报「待复核」警告
 - **1.6.9** · 2026-12-03 · 随包两个技能（write-procedure-card / verify-dsh-procedures）运行时注册
 - **1.6.8** · 2026-12-02 · staged 发布说明与卡片审计增强（历史）
@@ -13,7 +14,7 @@
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.7.1**（DSH 插件 + 通用本地版；市场候选版）。
+当前版本：**1.7.2**（DSH 插件 + 通用本地版；市场候选版）。
 
 ## 随包技能（1.6.9+）
 
