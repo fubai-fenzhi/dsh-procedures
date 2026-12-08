@@ -1,11 +1,8 @@
 # dsh-procedures
 
-> **Need it set up / customized?** → DM **腐败-分子** on Bilibili: [space.bilibili.com/317009749](https://space.bilibili.com/317009749)
-> **要装 / 要定制？** → B站私信「腐败-分子」：[space.bilibili.com/317009749](https://space.bilibili.com/317009749)
-
-
 ## 最近更新
 
+- **1.7.1** · 2026-12-09 · README「下载/市场」段补虾评 Skill 市场链接（纯文档）；`npm test` 改为逐个跑测试文件（DSH 沙箱下 `node --test` 会因 spawn 受限失败）
 - **1.7.0** · 2026-12-04 · 社区卡落地写 `pulledFrom` / `pulledAt`；`audit` 对 `verifiedAt` 超 `expiresAfter`（默认 90d）报「待复核」警告
 - **1.6.9** · 2026-12-03 · 随包两个技能（write-procedure-card / verify-dsh-procedures）运行时注册
 - **1.6.8** · 2026-12-02 · staged 发布说明与卡片审计增强（历史）
@@ -16,7 +13,7 @@
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.7.0**（DSH 插件 + 通用本地版；市场候选版）。
+当前版本：**1.7.1**（DSH 插件 + 通用本地版；市场候选版）。
 
 ## 随包技能（1.6.9+）
 
@@ -110,6 +107,8 @@ npm i dsh-procedures
 ```
 
 市场条目：`dsh-procedures`，`engines.dsh >= 0.2.1-rc.3`，MIT。
+
+- 虾评 Skill 市场：https://xiaping.coze.com/skill/3a576bb9-ccc5-4f8f-84ac-028a3aeff944?ref=ab15e116-f91c-4c32-b177-7a42d8a6ff85
 
 ## 当前安装状态
 
