@@ -43,7 +43,7 @@ test('rare cards may reach 3 KB, common cards stay at 2 KB', () => {
   const rare = auditCards(rareRoot);
   const rareCodes = rare.issues.map((issue) => issue.code);
   assert.ok(!rareCodes.includes('oversize'));
-  assert.ok(rareCodes.includes('rare-with-few-hits'));
+  assert.ok(rareCodes.includes('rare-below-bar'));
   assert.equal(rare.ok, true);
 
   const commonRoot = library();
