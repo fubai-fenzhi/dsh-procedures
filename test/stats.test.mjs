@@ -76,6 +76,8 @@ test('audit reports a promotion candidate after three hits', () => {
   for (let index = 0; index < 3; index += 1) {
     recordHit(root, { id: 'stats-card' }, { sessionId: 'session-1' });
   }
+  recordOutcomeAt(join(root, '_stats.json'), { id: 'stats-card' }, 'no_repeat', { now: new Date() });
+  recordOutcomeAt(join(root, '_stats.json'), { id: 'stats-card' }, 'no_repeat', { now: new Date() });
   const result = auditCards(root);
   const codes = result.issues.map((issue) => issue.code);
   assert.ok(codes.includes('promotion-candidate'));
