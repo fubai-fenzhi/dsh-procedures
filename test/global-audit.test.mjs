@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { auditCards } from '../lib/cards.mjs';
-import { recordHitAt } from '../lib/stats.mjs';
+import { recordHitAt, recordOutcomeAt } from '../lib/stats.mjs';
 
 function dir(prefix) {
   return mkdtempSync(join(tmpdir(), `dsh-${prefix}-`));
@@ -47,6 +47,8 @@ test('audit includes global cards, global stats, and stale candidates', () => {
       now: new Date('2026-01-01T00:00:00.000Z'),
     });
   }
+  recordOutcomeAt(statsFile, { id: 'global-stale' }, 'no_repeat', { now: new Date('2026-01-01T00:01:00.000Z') });
+  recordOutcomeAt(statsFile, { id: 'global-stale' }, 'no_repeat', { now: new Date('2026-01-01T00:02:00.000Z') });
 
   const result = auditCards(workspace, {
     globalDir: global,
