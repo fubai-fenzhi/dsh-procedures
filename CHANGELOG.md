@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+
+- Card governance v2 (2026-12-10): `applies_when` / `not_when` (3–6 entries each) move into frontmatter; `procedures list --json` exposes them so the card page and machine checks read one source.
+- `audit` is phased: cards created/modified after `--legacy-cutoff` (default `2026-12-10T00:00:00Z`) and missing these fields are **errors** (exit 2); older cards only warn until 12-31.
+- `phenomena.json`: a phenomenon tree of normalized nodes + aliases only; `search` expands aliases into synonyms (no cards duplicated into the tree) and reports the matched `phenomenon`.
+- `audit` adds a review queue: cards hit in the last 30 days whose `verifiedAt` is past `expiresAfter`, sorted by hits; cards without recent hits are not nagged.
+- `rare` promotion now requires hits≥3 **and** adoption (`no_repeat/(no_repeat+repeated)`) ≥80% **and** `repeated≤1`; bare hits report `promotion-blocked`.
+
 ## 1.7.0
 
 - Community pull now stamps provenance into every pulled card's frontmatter: `pulledFrom` (repo@branch/cards/name) and `pulledAt` (YYYY-MM-DD), so shared cards can be judged against the version/environment they were written for.
