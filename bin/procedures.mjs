@@ -37,7 +37,7 @@ const USAGE = `procedures — file-based experience cards
 
 Usage:
   procedures search "<task words or error text>" [--dir procedures] [--global-dir DIR] [--global-penalty 1] [--max 3] [--include-expired] [--json]
-  procedures audit [--dir procedures] [--global-dir DIR] [--global-stats FILE] [--stale-days 90] [--days N] [--json]
+  procedures audit [--dir procedures] [--global-dir DIR] [--global-stats FILE] [--stale-days 90] [--legacy-cutoff 2026-12-10T00:00:00Z] [--days N] [--json]
   procedures list [--dir procedures] [--json]
   procedures inbox add "<one line>" [--tool pwsh] [--dir procedures] [--json]
   procedures synthesize [--dir procedures] [--out procedures/_drafts] [--max 20] [--json]
@@ -179,7 +179,8 @@ function commandAudit(flags) {
     : undefined;
   const staleDays = Number.parseInt(String(flags['stale-days'] ?? '90'), 10) || 90;
   const hitDays = Number.parseInt(String(flags.days ?? '0'), 10) || 0;
-  const result = auditCards(dataDir(flags), { globalDir, globalStatsFile, staleDays, hitDays });
+  const legacyCutoff = typeof flags['legacy-cutoff'] === 'string' ? flags['legacy-cutoff'] : '2026-12-10T00:00:00Z';
+  const result = auditCards(dataDir(flags), { globalDir, globalStatsFile, staleDays, hitDays, legacyCutoff });
   if (flags.json) {
     printJson(result);
   } else {
@@ -202,8 +203,14 @@ function commandAudit(flags) {
         process.stdout.write(`HIT\t[${row.scope}]\t${row.file}\thits=${row.hits}\tlast_hit=${row.lastHit}\n`);
       }
     }
+    if (result.reviewQueue?.length) {
+      process.stdout.write(`REVIEW_QUEUE ${result.reviewQueue.length}\n`);
+      for (const row of result.reviewQueue) {
+        process.stdout.write(`REVIEW\t[${row.scope}]\t${row.file}\thits=${row.hits}\tlast_hit=${row.lastHit}\tverifiedAt=${row.verifiedAt}\n`);
+      }
+    }
   }
-  if (!result.ok) process.exitCode = 1;
+  if (!result.ok) process.exitCode = result.exitCode ?? 1;
   return undefined;
 }
 
@@ -226,6 +233,9 @@ function commandList(flags) {
         lastOutcome: outcomes.lastOutcome,
         anchors: card.anchors,
         triggers: card.triggers,
+        applies_when: card.appliesWhen ?? [],
+        not_when: card.notWhen ?? [],
+        verifiedAt: card.verifiedAt ?? null,
         validUntil: card.validUntil,
         size: card.size,
       };
@@ -236,6 +246,7 @@ function commandList(flags) {
     const outcomes = outcomesOf(stats, card);
     process.stdout.write(
       `${card.id}\t${hitsOf(stats, card)} hits\t${outcomes.repeated} rep\t${outcomes.noRepeat} clear`
+      + `\tA${(card.appliesWhen ?? []).length}/N${(card.notWhen ?? []).length}`
       + `\t${card.rarity}\t${card.size} B\t${relativePath(card.path)}\n`,
     );
   }
