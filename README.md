@@ -2,8 +2,9 @@
 
 ## 最近更新
 
-- **1.7.2** · 2026-12-09 · 重发 1.7.1 内容：1.7.1 的 npm 元数据已上但 registry tarball 持续 404，granular token 无 unpublish 权限，改用 1.7.2（1.7.1 请勿安装）
-- **1.7.1** · 2026-12-09 · README「下载/市场」段补虾评 Skill 市场链接（纯文档）；`npm test` 改为逐个跑测试文件（DSH 沙箱下 `node --test` 会因 spawn 受限失败）（**tarball 404，作废**）
+- **1.8.0** · 2026-12-10 · 卡库治理 v2：`applies_when/not_when`（各 3–6 条）进 frontmatter；audit 分阶段（新/改卡缺字段 error exit 2，老卡 warn 宽限 12-31）；`phenomena.json` 现象树（节点+别名，检索展开同义词）；audit 出复核队列（30 天内有命中且 `verifiedAt` 超期）；升 rare 改为 hits≥3 + 采纳率≥80% + repeated≤1
+- **1.7.2** · 2026-12-09 · 重发 1.7.1 内容（虾评链接 + test 脚本）。1.7.1 的 tarball 404 是 registry CDN **负缓存误报**（加 query 复测 200、67,034B），1.7.1 与 1.7.2 内容相同，请直接用 1.7.2
+- **1.7.1** · 2026-12-09 · README「下载/市场」段补虾评 Skill 市场链接（纯文档）；`npm test` 改为逐个跑测试文件（DSH 沙箱下 `node --test` 会因 spawn 受限失败）（已被 1.7.2 取代）
 - **1.7.0** · 2026-12-04 · 社区卡落地写 `pulledFrom` / `pulledAt`；`audit` 对 `verifiedAt` 超 `expiresAfter`（默认 90d）报「待复核」警告
 - **1.6.9** · 2026-12-03 · 随包两个技能（write-procedure-card / verify-dsh-procedures）运行时注册
 - **1.6.8** · 2026-12-02 · staged 发布说明与卡片审计增强（历史）
@@ -14,11 +15,17 @@
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.7.2**（DSH 插件 + 通用本地版；市场候选版）。
+当前版本：**1.8.0**（DSH 插件 + 通用本地版；市场候选版）。
 
-## 随包技能（1.6.9+）
+## 卡片字段（1.8.0+）
 
-本包内置两个技能，装包后由插件在运行时注册，**不需要手动放进 `~/.dsh/skills/`**：
+- `applies_when` / `not_when`（各 3–6 条）：适用面进 frontmatter，正文不重复；`procedures list --json` 直接输出，供卡片页/机器读同一份。
+- `phenomena.json`：现象树只存节点与别名，例如 `{"nodes":[{"id":"frontend-no-feedback","title":"前端无反馈","aliases":["白屏","点不动","没反应"]}]}`；检索时别名展开成同义词，不复制卡。
+- `audit` 分阶段：`--legacy-cutoff`（默认 2026-12-10T00:00:00Z）之后新增/修改的卡缺字段 = **error/exit 2**；之前的老卡 = warn（宽限 12-31）。
+- 复核队列：近 30 天有命中且 `verifiedAt` 超 `expiresAfter` 的卡按 hits 降序输出（`REVIEW_QUEUE`）；无人命中不催。
+- 升 `rare`：hits≥3 且采纳率（`no_repeat/(no_repeat+repeated)`）≥80% 且 `repeated≤1`；裸命中只记 `promotion-blocked`。
+
+## 随包技能（1.6.9+）本包内置两个技能，装包后由插件在运行时注册，**不需要手动放进 `~/.dsh/skills/`**：
 
 - `write-procedure-card`：按规范写一张经验卡并过 audit；
 - `verify-dsh-procedures`：检查插件钩子/CLI/inbox 是否完好并给出排查顺序。
