@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0
+
+- Governance v3 (2026-12-11): cutoff fixed in `coordination/_governance.json` (`legacyCutoff` / `legacyUntil`), CLI `--legacy-cutoff` overrides; `audit --explain` prints each card's mtime-vs-cutoff decision.
+- `env-bound` audit check: absolute paths and Windows-only commands are errors on new/modified cards, warnings on legacy.
+- Phenomenon tree validation: nodes may not carry `cardIds`/`cards`; each node must hit at least one card's triggers/anchors.
+- `backfill-queue`: cards missing `applies_when`/`not_when` and with hits≥3, sorted by hits.
+- `procedures review <card>` atomically rewrites `verifiedAt`; `review --queue` lists the review queue.
+- Rare fast lane: 3 hits with zero repeated and 100% adoption is marked a fast-lane promotion candidate.
+
 ## 1.8.0
 
 - Card governance v2 (2026-12-10): `applies_when` / `not_when` (3–6 entries each) move into frontmatter; `procedures list --json` exposes them so the card page and machine checks read one source.
