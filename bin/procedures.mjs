@@ -7,6 +7,7 @@ import {
   appendInbox,
   auditCards,
   loadCards,
+  reviewCard,
   searchCards,
   synthesizeDrafts,
 } from '../lib/cards.mjs';
@@ -38,6 +39,8 @@ const USAGE = `procedures — file-based experience cards
 Usage:
   procedures search "<task words or error text>" [--dir procedures] [--global-dir DIR] [--global-penalty 1] [--max 3] [--include-expired] [--json]
   procedures audit [--dir procedures] [--global-dir DIR] [--global-stats FILE] [--stale-days 90] [--legacy-cutoff 2026-12-10T00:00:00Z] [--days N] [--json]
+  procedures review <card-id|file> [--dir procedures] [--json]   # 复核通过：原子回写 verifiedAt
+  procedures review --queue [--dir procedures] [--json]           # 列复核队列
   procedures list [--dir procedures] [--json]
   procedures inbox add "<one line>" [--tool pwsh] [--dir procedures] [--json]
   procedures synthesize [--dir procedures] [--out procedures/_drafts] [--max 20] [--json]
@@ -179,7 +182,13 @@ function commandAudit(flags) {
     : undefined;
   const staleDays = Number.parseInt(String(flags['stale-days'] ?? '90'), 10) || 90;
   const hitDays = Number.parseInt(String(flags.days ?? '0'), 10) || 0;
-  const legacyCutoff = typeof flags['legacy-cutoff'] === 'string' ? flags['legacy-cutoff'] : '2026-12-10T00:00:00Z';
+  const legacyCutoff = typeof flags['legacy-cutoff'] === 'string'
+    ? flags['legacy-cutoff']
+    : (() => {
+        try {
+          return JSON.parse(readFileSync(resolve(process.cwd(), 'coordination', '_governance.json'), 'utf8')).legacyCutoff || '2026-12-10T00:00:00Z';
+        } catch { return '2026-12-10T00:00:00Z'; }
+      })();
   const result = auditCards(dataDir(flags), { globalDir, globalStatsFile, staleDays, hitDays, legacyCutoff });
   if (flags.json) {
     printJson(result);
@@ -209,9 +218,47 @@ function commandAudit(flags) {
         process.stdout.write(`REVIEW\t[${row.scope}]\t${row.file}\thits=${row.hits}\tlast_hit=${row.lastHit}\tverifiedAt=${row.verifiedAt}\n`);
       }
     }
+    if (result.backfillQueue?.length) {
+      process.stdout.write(`BACKFILL ${result.backfillQueue.length}\n`);
+      for (const row of result.backfillQueue) {
+        process.stdout.write(`BACKFILL\t[${row.scope}]\t${row.file}\thits=${row.hits}\tmissing=${row.missing.join(',')}\n`);
+      }
+    }
+    if (flags.explain && result.explain?.length) {
+      process.stdout.write(`EXPLAIN ${result.explain.length}\n`);
+      for (const row of result.explain) {
+        process.stdout.write(`EXPLAIN\t${row.file}\t${row.decision}\tmtime=${row.mtime}\tcutoff=${row.cutoff}\tmissing=${row.missing}\n`);
+      }
+    }
   }
   if (!result.ok) process.exitCode = result.exitCode ?? 1;
   return undefined;
+}
+
+function commandReview(positional, flags) {
+  const dir = dataDir(flags);
+  if (flags.queue) {
+    const result = auditCards(dir, {});
+    if (flags.json) {
+      printJson({ queue: result.reviewQueue });
+      return undefined;
+    }
+    process.stdout.write(`review queue: ${result.reviewQueue.length}\n`);
+    for (const row of result.reviewQueue) {
+      process.stdout.write(`${row.id}\t${row.hits} hits\tlast_hit=${row.lastHit}\tverifiedAt=${row.verifiedAt}\t${row.file}\n`);
+    }
+    return undefined;
+  }
+  const target = positional[1];
+  if (!target) return fail('review 需要卡 id 或文件名；列队列用 --queue');
+  try {
+    const result = reviewCard(dir, target);
+    if (flags.json) printJson(result);
+    else process.stdout.write(`REVIEWED ${result.id}\tverifiedAt=${result.verifiedAt}\t${result.file}\n`);
+    return undefined;
+  } catch (error) {
+    return fail(error.message);
+  }
 }
 
 function commandList(flags) {
@@ -560,6 +607,8 @@ if (!command || flags.help || command === 'help') {
   commandAudit(flags);
 } else if (command === 'list') {
   commandList(flags);
+} else if (command === 'review') {
+  commandReview(positional, flags);
 } else if (command === 'inbox') {
   commandInbox(positional, flags);
 } else if (command === 'synthesize') {
