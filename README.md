@@ -2,6 +2,7 @@
 
 ## 最近更新
 
+- **1.10.0** · 2026-12-11 · P-020 A 检索改造：正文与触发词混合评分——正文命中即使已有触发词也计分（权重 1，低于 trigger 2 / anchor 3），`strict` 仍只靠 trigger/anchor；新增 `search-weight` 测试
 - **1.9.0** · 2026-12-11 · 治理 v3：cutoff 写进 `coordination/_governance.json`（CLI `--legacy-cutoff` 可覆盖）；`audit --explain` 输出每卡判定；`env-bound` 检查（绝对路径 / 仅 Windows 命令，新卡 error、存量 warn）；现象树校验（禁 cardIds、节点须命中卡）；`backfill-queue`；`procedures review <card>` 原子回写 `verifiedAt`；rare 快车道（3 次命中、0 复发、100% 采纳）
 - **1.8.0** · 2026-12-10 · 卡库治理 v2：`applies_when/not_when`（各 3–6 条）进 frontmatter；audit 分阶段（新/改卡缺字段 error exit 2，老卡 warn 宽限 12-31）；`phenomena.json` 现象树（节点+别名，检索展开同义词）；audit 出复核队列（30 天内有命中且 `verifiedAt` 超期）；升 rare 改为 hits≥3 + 采纳率≥80% + repeated≤1
 - **1.7.2** · 2026-12-09 · 重发 1.7.1 内容（虾评链接 + test 脚本）。1.7.1 的 tarball 404 是 registry CDN **负缓存误报**（加 query 复测 200、67,034B），1.7.1 与 1.7.2 内容相同，请直接用 1.7.2
@@ -16,7 +17,7 @@
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.9.0**（DSH 插件 + 通用本地版；市场候选版）。
+当前版本：**1.10.0**（DSH 插件 + 通用本地版；市场候选版）。
 
 ## 卡片字段（1.8.0+）
 
