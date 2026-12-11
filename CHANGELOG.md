@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0
+
+- Search changes (P-020 A): body matches now score alongside triggers instead of only as a zero-score fallback. Body weight is 1 per hit (capped at 2), below trigger 2 / anchor 3; `strict` still ignores body.
+
 ## 1.9.0
 
 - Governance v3 (2026-12-11): cutoff fixed in `coordination/_governance.json` (`legacyCutoff` / `legacyUntil`), CLI `--legacy-cutoff` overrides; `audit --explain` prints each card's mtime-vs-cutoff decision.
