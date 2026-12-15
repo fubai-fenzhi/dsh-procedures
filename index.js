@@ -411,6 +411,6 @@ export function apply(ctx, rawConfig) {
       ctx.effect(() => skillService.register(skill));
     }
   } else {
-    warn(ctx, 'skills 服务不可用，跳过包内技能注册（write-procedure-card / verify-dsh-procedures）');
+    warn(ctx, 'skills 服务不可用，跳过包内技能注册');
   }
 }
