@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1
+
+- Ships a third bundled skill, `platform-publish`: multi-platform listing SOP (POSIX zip packaging, per-platform field limits, internal/sensitive word scan, creationId receipt, readback criteria), registered at runtime alongside the two existing skills.
+
 ## 1.10.0
 
 - Search changes (P-020 A): body matches now score alongside triggers instead of only as a zero-score fallback. Body weight is 1 per hit (capped at 2), below trigger 2 / anchor 3; `strict` still ignores body.
