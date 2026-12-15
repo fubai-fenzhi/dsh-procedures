@@ -3,7 +3,7 @@ name: platform-publish
 description: 多平台上架 SOP：POSIX zip 打包、字段硬限、内部标识与敏感词扫描、creationId 回执、回读判据。Use when 上架 WorkBuddy / 虾评 / TRAE / npm，或复核上传结果。
 category: 发布
 subcategory: 平台上架
-version: 1.0.0
+version: 1.0.1
 禁用边界: 不代登录/代注册/代签承诺；不填或外传令牌；不改平台账号权限
 ---
 
@@ -18,17 +18,17 @@ version: 1.0.0
 - entry 必须 `<name>/SKILL.md`；zip ≤ 3MB（WorkBuddy）。
 - 查反斜杠：`node -e` 调 `platform_check` 或解析 ZIP 中央目录；**别用 `tar -tf`**（Windows 会把 `\` 归一化成 `/`，假 PASS）。
 
-## 2. 字段硬限（超限被拒或截断）
-- npm：name 214 / description 2000；repository、homepage 必填。
-- WorkBuddy：zip 3MB / name 64 / display_name 80 / description 1000。
-- 虾评：title 50 / description 1000。
-- TRAE：title 50 / description 1000。
-- 打包前逐项数长度，不只数汉字；改完重新打包。
+## 2. 字段口径（已核硬限）
+- npm：name 214 / description 2000；无 title；repository、homepage 必填。
+- 虾评：description **50–300 字**；**无 title，只有 name**；name 上限未公布。
+- TRAE：名称 **≤20 字符**、一句话描述 **≤200 字**；无 title 字段。
+- WorkBuddy：zip ≤3MB；必填 8 字段 name / display_name(_en) / description(_zh/_en) / version / author；目录名 = name；字符上限未公布。
+- 按平台口径数字符；改完重打。
 
 ## 3. 上传前扫描（任一命中即停）
-跑 `platform_check <dir或zip>`，须 PASS：
+跑 `platform_check <dir或zip>` 须 PASS（工具与表不符先报工具）：
 - zip entry 反斜杠 0；
-- 字段长度全在上限内；
+- 已核字段不超限（未公布看平台回显）；
 - 内部标识 0：本机盘符/绝对路径、内部目录名、内部人员名；
 - 敏感词 0：令牌名、私钥、明文密钥、Bearer 值。
 命中就改包重打，别指望平台审核兜底。
