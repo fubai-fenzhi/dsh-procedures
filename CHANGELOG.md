@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.2
+
+- Fix `platform-publish` field table: 虾评 description is 50–300 (no `title`; only `name`); TRAE uses name ≤20 chars / short description ≤200; WorkBuddy lists the 8 required frontmatter fields and marks undocumented character limits as unconfirmed; npm unchanged.
+
 ## 1.10.1
 
 - Ships a third bundled skill, `platform-publish`: multi-platform listing SOP (POSIX zip packaging, per-platform field limits, internal/sensitive word scan, creationId receipt, readback criteria), registered at runtime alongside the two existing skills.
