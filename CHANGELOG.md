@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.3
+
+- `platform-publish` 1.0.2: ships bundled scripts `scripts/pack.mjs` (directory → POSIX zip) and `scripts/platform_check.mjs` (central-directory separator check, per-platform field limits, internal/sensitive word scan; PASS/FAIL) plus `test/platform-scripts.test.mjs` (scripts @5263 已嵌); rewrote the `Compress-Archive` note as platform scan warning / invalid entry names, with the 2026-12-13 measured source; added Xiaping file ≤10MB and required fields; readback uses `id` (creationId only WorkBuddy/TRAE); marked npm description 2000 as unverified; marked WorkBuddy/TRAE/npm upload interfaces as pending; added the skill's own MIT LICENSE.
+
 ## 1.10.2
 
 - Fix `platform-publish` field table: 虾评 description is 50–300 (no `title`; only `name`); TRAE uses name ≤20 chars / short description ≤200; WorkBuddy lists the 8 required frontmatter fields and marks undocumented character limits as unconfirmed; npm unchanged.
