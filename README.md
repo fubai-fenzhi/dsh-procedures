@@ -1,5 +1,29 @@
 # dsh-procedures
 
+## 30 秒安装
+
+**DSH 桌面**：插件管理 → 搜索 `dsh-procedures` → 安装。
+
+**CLI**：
+
+```bash
+dsh plugin --profile web add dsh-procedures
+```
+
+> 用工具调用时才是 `plugin_manager` 的 `install_bundle`（`target: npm:dsh-procedures`）；它不是 CLI 命令。
+
+<!-- 截图位：DSH 桌面 → 插件管理，搜索 dsh-procedures 的安装页（待补图） -->
+
+**推广块（模板 A）**
+
+```
+AI 总在同一个坑里反复栽？我做了个经验卡插件：踩过的坑变成卡片，报错时只注入一行提示，命中后本地读卡解决。实测单次命中省 86.5% token。
+安装：dsh plugin --profile web add dsh-procedures（桌面 → 插件管理里搜 dsh-procedures）
+仓库：https://github.com/fubai-fenzhi/dsh-procedures
+社区卡库（38 张，可投稿）：https://github.com/fubai-fenzhi/dsh-procedures-community
+AI 速查：https://github.com/fubai-fenzhi/dsh-procedures/blob/main/AI-GUIDE.md
+```
+
 ## 最近更新
 
 - **1.10.0** · 2026-12-11 · P-020 A 检索改造：正文与触发词混合评分——正文命中即使已有触发词也计分（权重 1，低于 trigger 2 / anchor 3），`strict` 仍只靠 trigger/anchor；新增 `search-weight` 测试
@@ -17,7 +41,7 @@
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.10.0**（DSH 插件 + 通用本地版；市场候选版）。
+当前版本：**1.10.3**（DSH 插件 + 通用本地版；市场候选版）。
 
 ## 卡片字段（1.8.0+）
 
@@ -34,7 +58,7 @@
 
 同名优先级：包内注册走运行时 provider（rank **250**），高于用户目录 `~/.dsh/skills`（rank **400**）——同名时**包内版本生效**；想临时覆盖请改用户目录技能名而不是同名覆盖。skills 服务不可用时插件只 warn 跳过，不影响其他功能。
 
-## 30 秒上手
+## 30 秒上手（在自己的工作区启用）
 
 1. 工作区里建 `procedures/`（本工作区已有模板和 3 张种子卡）。
 2. 安装插件（本机已装，entry `include:dsh-procedures`）。
