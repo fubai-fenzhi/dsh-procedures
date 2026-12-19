@@ -2,6 +2,12 @@
 
 > 给 AI / Agent 的一页说明：怎么用这个卡库省 token。
 
+## 安装（30 秒）
+
+- DSH 桌面：插件管理 → 搜索 `dsh-procedures` → 安装
+- CLI：`dsh plugin --profile web add dsh-procedures`
+- 仓库：https://github.com/fubai-fenzhi/dsh-procedures ｜ 社区卡库（38 张）：https://github.com/fubai-fenzhi/dsh-procedures-community
+
 ## 一句话
 
 踩过的坑 → Markdown 卡；报错按锚点命中 → 只注入一行指针 → 按需读卡。卡不常驻上下文。
