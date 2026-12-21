@@ -26,6 +26,7 @@ AI 速查：https://github.com/fubai-fenzhi/dsh-procedures/blob/main/AI-GUIDE.md
 
 ## 最近更新
 
+- **1.11.0** · 2026-12-22 · `platform-publish` 1.0.3：`platform_check` 与 publish-helper 统一 WorkBuddy 8 字段口径（仅显式声明 WorkBuddy 字段或 `--platforms` 含 workbuddy 时才强验，npm/DSH 技能包不误判）；新增 `--platforms`；两实现对拍（15 目录 + 15 zip 0 差异）
 - **1.10.3** · 2026-12-18 · `platform-publish` 1.0.2：内嵌 `scripts/pack.mjs`（目录 → POSIX zip）与 `scripts/platform_check.mjs`（中央目录分隔符 / 字段上限 / 内部与敏感词扫描），补虾评 ≤10MB 与必填字段、回读字段 id；`Compress-Archive` 提示改写为平台扫描告警并附实测来源
 - **1.10.2** · 2026-12-15 · 修正 `platform-publish` 字段表：虾评 description 50–300（无 title）、TRAE name ≤20 / description ≤200；WorkBuddy 只列 8 个必填字段，未公布的字数上限标未确认
 - **1.10.1** · 2026-12-15 · 随包新增第三个技能 `platform-publish`：多平台上架 SOP（POSIX zip 打包、各平台字段上限、内部/敏感词扫描、creationId 回执、回读判据）
@@ -44,7 +45,7 @@ AI 速查：https://github.com/fubai-fenzhi/dsh-procedures/blob/main/AI-GUIDE.md
 
 [English](README.en.md) | [Changelog](CHANGELOG.md)
 
-当前版本：**1.10.3**（DSH 插件 + 通用本地版；市场候选版）。
+当前版本：**1.11.0**（DSH 插件 + 通用本地版；市场候选版）。
 
 ## 卡片字段（1.8.0+）
 
