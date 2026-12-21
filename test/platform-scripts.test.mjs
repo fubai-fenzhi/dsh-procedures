@@ -177,6 +177,22 @@ test('WorkBuddy: required fields enforced only when targeted; unproven char limi
   const notTargeted = platformCheck(skillDir());
   assert.equal(notTargeted.result, 'PASS');
   assert.ok(notTargeted.items.some((item) => item.code === 'SKIP_WORKBUDDY_FIELDS'));
+
+  const targetedByPlatform = platformCheck(skillDir(), { platforms: ['WorkBuddy'] });
+  assert.equal(targetedByPlatform.result, 'FAIL');
+  const missingFields = targetedByPlatform.failed
+    .filter((item) => item.code === 'E_WORKBUDDY_FIELDS')
+    .map((item) => item.message.split('：').pop());
+  for (const field of ['display_name', 'display_name_en', 'description_zh', 'description_en', 'author']) {
+    assert.ok(missingFields.includes(field), field);
+  }
+  assert.ok(!missingFields.includes('name') && !missingFields.includes('description') && !missingFields.includes('version'));
+
+  const noDescription = platformCheck(
+    skillDir({ display_name: 'Demo', display_name_en: 'Demo', description_zh: CLEAN_DESCRIPTION, description_en: CLEAN_DESCRIPTION, author: 'test', description: '' }),
+    { platforms: ['workbuddy'] },
+  );
+  assert.ok(noDescription.failed.some((item) => item.code === 'E_WORKBUDDY_FIELDS' && item.message.endsWith('：description')));
 });
 
 test('internal words / sensitive tokens FAIL with explicit codes', () => {
