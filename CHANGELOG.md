@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0
+
+- `platform-publish` 1.0.3: `platform_check` unified the WorkBuddy rule with `dsh-publish-helper` 0.26.0 — WorkBuddy 8 required fields (`name / display_name / display_name_en / description / description_zh / description_en / version / author`) are enforced only when the SKILL declares WorkBuddy fields or target platforms include `workbuddy`; added `--platforms workbuddy`; parity checks with the publish-helper tool now agree on 15 dirs + 15 zips (0 diff).
+
 ## 1.10.3
 
 - `platform-publish` 1.0.2: ships bundled scripts `scripts/pack.mjs` (directory → POSIX zip) and `scripts/platform_check.mjs` (central-directory separator check, per-platform field limits, internal/sensitive word scan; PASS/FAIL) plus `test/platform-scripts.test.mjs` (scripts @5263 已嵌); rewrote the `Compress-Archive` note as platform scan warning / invalid entry names, with the 2026-12-13 measured source; added Xiaping file ≤10MB and required fields; readback uses `id` (creationId only WorkBuddy/TRAE); marked npm description 2000 as unverified; marked WorkBuddy/TRAE/npm upload interfaces as pending; added the skill's own MIT LICENSE.
