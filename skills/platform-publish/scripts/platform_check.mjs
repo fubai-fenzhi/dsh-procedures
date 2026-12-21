@@ -2,7 +2,7 @@
 /**
  * platform_check — 多平台上架前的只读预检（Node >= 18，零第三方依赖）。
  *
- * 用法：node platform_check.mjs <目录|zip> [--json] [--help]
+ * 用法：node platform_check.mjs <目录|zip> [--platforms workbuddy,...] [--json] [--help]
  * 退出码：0 = PASS，1 = FAIL / 参数错误。
  *
  * 检查项：
@@ -10,7 +10,7 @@
  *      本地头可读；≤3MB（WorkBuddy）/ ≤10MB（虾评）。
  *   2) 字段上限：npm name 214 / description 2000（未核，按 2000 保守拦截）；
  *      虾评 description 50–300；TRAE name ≤20 / description ≤200；
- *      WorkBuddy 必填字段仅在包声明了 WorkBuddy 字段（display_name 等）时才强制；
+ *      WorkBuddy 必填字段仅在包声明了 WorkBuddy 字段（display_name 等）或目标平台含 WorkBuddy 时才强制；
  *      WorkBuddy 字数上限官方未公布，只报 WARN。
  *   3) 内部标识：本机盘符/绝对路径、内部目录名、内部人员名。
  *   4) 敏感词：令牌名、私钥块、明文密钥赋值、Bearer 值、常见令牌前缀。
@@ -30,13 +30,18 @@ export const PLATFORM_LIMITS = {
     name: 64,
     displayName: 80,
     description: 1000,
-    required: ['name', 'display_name', 'display_name_en', 'description_zh', 'description_en', 'version', 'author'],
+    required: ['name', 'display_name', 'display_name_en', 'description', 'description_zh', 'description_en', 'version', 'author'],
   },
   xiaping: { descriptionMax: 300, descriptionMin: 50, fileBytes: 10 * 1024 * 1024 },
   trae: { name: 20, description: 200 },
 };
 
 const WORKBUDDY_MARKERS = ['display_name', 'display_name_en', 'description_zh', 'description_en'];
+
+function normalizePlatforms(value) {
+  const list = Array.isArray(value) ? value : String(value ?? '').split(/[\s,]+/);
+  return new Set(list.map((item) => String(item).trim().toLowerCase()).filter(Boolean));
+}
 const TEXT_EXT = new Set([
   '.md', '.json', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.txt', '.yml', '.yaml',
   '.py', '.sh', '.toml', '.xml', '.html', '.css', '.csv', '.ini', '.cfg',
@@ -221,11 +226,11 @@ function parseSkillFrontmatter(text) {
   return out;
 }
 
-function isWorkbuddyTargeted(skill) {
-  return Boolean(skill) && WORKBUDDY_MARKERS.some((key) => String(skill[key] ?? '').trim().length > 0);
+function isWorkbuddyTargeted(skill, targetPlatforms = new Set()) {
+  return Boolean(skill) && (targetPlatforms.has('workbuddy') || WORKBUDDY_MARKERS.some((key) => String(skill[key] ?? '').trim().length > 0));
 }
 
-function fieldChecks(pkg, skill, rootName) {
+function fieldChecks(pkg, skill, rootName, targetPlatforms = new Set()) {
   const items = [];
   const hasText = (value) => String(value ?? '').trim().length > 0;
   const add = (platform, field, value, { max = 0, min = 0, level = 'FAIL', note = '' } = {}) => {
@@ -263,7 +268,7 @@ function fieldChecks(pkg, skill, rootName) {
   }
 
   if (skill) {
-    const targeted = isWorkbuddyTargeted(skill);
+    const targeted = isWorkbuddyTargeted(skill, targetPlatforms);
     if (targeted) {
       for (const field of PLATFORM_LIMITS.workbuddy.required) {
         if (!hasText(skill[field])) {
@@ -291,7 +296,7 @@ function fieldChecks(pkg, skill, rootName) {
       items.push({
         code: 'SKIP_WORKBUDDY_FIELDS',
         level: 'PASS',
-        message: '未声明 WorkBuddy 字段（display_name 等），跳过 WorkBuddy 必填检查（若上 WorkBuddy 需补齐）',
+        message: '未声明 WorkBuddy 字段（display_name 等）且未指定 WorkBuddy 为目标平台，跳过 WorkBuddy 必填检查（若上 WorkBuddy 需补齐）',
       });
       if (rootName && skill.name && rootName !== skill.name) {
         items.push({
@@ -328,7 +333,8 @@ function summarize(items) {
 }
 
 /** 检查一个包目录或 zip。只读，不写任何文件。 */
-export function platformCheck(target) {
+export function platformCheck(target, options = {}) {
+  const targetPlatforms = normalizePlatforms(options.platforms);
   if (!target) throw new Error('缺少 <目录|zip> 参数');
   if (!existsSync(target)) throw new Error(`目录/zip 不存在：${target}`);
   const stat = statSync(target);
@@ -435,7 +441,7 @@ export function platformCheck(target) {
     } else if (skillEntry) {
       items.push({ code: 'E_SKILL_FRONTMATTER', level: 'FAIL', message: `${skillEntry} 缺 YAML frontmatter` });
     }
-    items.push(...fieldChecks(pkg, skill, root));
+    items.push(...fieldChecks(pkg, skill, root, targetPlatforms));
     return summarize(items);
   }
 
@@ -464,7 +470,7 @@ export function platformCheck(target) {
   }
 
   const rootName = basename(resolve(target));
-  items.push(...fieldChecks(pkg, skill, rootName));
+  items.push(...fieldChecks(pkg, skill, rootName, targetPlatforms));
 
   for (const file of walkTextFiles(target)) {
     const label = relative(target, file).split('\\').join('/');
@@ -487,14 +493,14 @@ export function platformCheckText(report) {
 const USAGE = `platform_check — 多平台上架前预检（只读，Node >= 18，零第三方依赖）
 
 用法:
-  node platform_check.mjs <目录|zip> [--json]
+  node platform_check.mjs <目录|zip> [--platforms workbuddy,...] [--json]
   node platform_check.mjs --help
 
 检查:
   zip   读中央目录查 entry 反斜杠；entry 必须在 <name>/ 下；≤3MB（WorkBuddy）/≤10MB（虾评）
   字段  npm name≤214 / description≤2000（未核）；虾评 description 50–300；
-        TRAE name≤20 / description≤200；WorkBuddy 必填仅当包声明了 display_name 等字段，
-        WorkBuddy 字数上限官方未公布 → 仅 WARN
+        TRAE name≤20 / description≤200；WorkBuddy 必填仅当包声明了 display_name 等字段
+        或 --platforms 含 workbuddy；WorkBuddy 字数上限官方未公布 → 仅 WARN
   词    内部标识（盘符/绝对路径、内部目录名、内部人员名）与敏感词（令牌名、私钥、
         明文密钥赋值、Bearer 值、令牌前缀）任一命中 → FAIL
 
@@ -510,14 +516,31 @@ function main(argv) {
     return;
   }
   const wantJson = args.includes('--json');
-  const target = args.find((arg) => !arg.startsWith('--'));
+  let target = '';
+  let platforms = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === '--json') continue;
+    if (arg === '--platforms') {
+      if (args[i + 1] && !args[i + 1].startsWith('--')) {
+        platforms = args[i + 1].split(',');
+        i += 1;
+      }
+      continue;
+    }
+    if (arg.startsWith('--platforms=')) {
+      platforms = arg.slice('--platforms='.length).split(',');
+      continue;
+    }
+    if (!arg.startsWith('--') && !target) target = arg;
+  }
   if (!target) {
     process.stderr.write('缺少 <目录|zip> 参数。\n\n' + USAGE);
     process.exitCode = 1;
     return;
   }
   try {
-    const report = platformCheck(target);
+    const report = platformCheck(target, { platforms });
     process.stdout.write((wantJson ? JSON.stringify(report, null, 2) : platformCheckText(report)) + '\n');
     process.exitCode = report.result === 'PASS' ? 0 : 1;
   } catch (error) {
